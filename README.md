@@ -13,6 +13,7 @@ This project uses an ESP32 microcontroller to intercept live telemetry data from
 ---
 
 ## 🛠 Hardware Requirements
+Amazon afiliate link thanks for the support .💖 
 * **[ESP32 Development Board](https://www.amazon.in/dp/B071XP56LM/ref=cm_sw_r_as_gl_api_gl_i_dl_P4BQAEKT0MBKA9FAFRBA?linkCode=ml1&tag=kalu47-21&linkId=d52c8c068fb01904344fbc330efc474b)** (NodeMCU, WROOM, etc.)
 * **[MAX7219 8x8 Dot Matrix Display](https://link.amazon/B04FF0Ol4)** (FC-16 Hardware Type)
 * Jumper Wires
