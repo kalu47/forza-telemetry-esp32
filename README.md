@@ -13,8 +13,8 @@ This project uses an ESP32 microcontroller to intercept live telemetry data from
 ---
 
 ## 🛠 Hardware Requirements
-* **ESP32 Development Board** (NodeMCU, WROOM, etc.)
-* **MAX7219 8x8 Dot Matrix Display** (FC-16 Hardware Type)
+* **[ESP32 Development Board](https://www.amazon.in/dp/B071XP56LM/ref=cm_sw_r_as_gl_api_gl_i_dl_P4BQAEKT0MBKA9FAFRBA?linkCode=ml1&tag=kalu47-21&linkId=d52c8c068fb01904344fbc330efc474b)** (NodeMCU, WROOM, etc.)
+* **[MAX7219 8x8 Dot Matrix Display](https://link.amazon/B04FF0Ol4)** (FC-16 Hardware Type)
 * Jumper Wires
 * Breadboard 
 
@@ -48,42 +48,33 @@ You will need the **Arduino IDE** with the ESP32 board manager installed. Additi
    ```cpp
    const char* ssid = "YOUR_WIFI_SSID";
    const char* password = "YOUR_WIFI_PASSWORD";
+4. Connect your ESP32, select the correct COM port, and upload the code.
+5. Open the Serial Monitor (115200 baud). Once connected, the ESP32 will print its local IP address. Keep note of this IP!
 
-Connect your ESP32, select the correct COM port, and upload the code.
-
-Open the Serial Monitor (115200 baud). Once connected, the ESP32 will print its local IP address. Keep note of this IP!
-
-2. Configure Forza Horizon
+### 2. Configure Forza Horizon
 You need to tell the game to broadcast telemetry data to your ESP32's IP address.
 
-Launch Forza Horizon (4, 5, or future titles supporting Data Out).
+1. Launch Forza Horizon (4, 5, or future titles supporting Data Out).
+2. Go to Settings -> HUD and Gameplay.
+3. Scroll down to the bottom and apply the following settings:
+   * **Data Out:** ON
+   * **Data Out IP Address:** [Your ESP32's IP Address] (e.g., 192.168.1.50)
+   * **Data Out IP Port:** 5300
+   * **Data Out Format:** Dash (or standard, depending on the exact byte mapping required)
 
-Go to Settings -> HUD and Gameplay.
+---
 
-Scroll down to the bottom and apply the following settings:
+## 🧠 How it Works Under the Hood
 
-Data Out: ON
+### Data Parsing
+The ESP32 listens on UDP port `5300`. Forza sends a data packet containing various telemetry stats. The code specifically reads:
+* **RPM:** Extracted from byte 16 as a float.
+* **Gear:** Extracted from byte 319 as an unsigned 8-bit integer.
 
-Data Out IP Address: [Your ESP32's IP Address] (e.g., 192.168.1.50)
+### Dynamic Redline Algorithm
+Because different cars have different redlines (e.g., a diesel truck vs. a high-revving hypercar), the code constantly tracks the `maxSeenRPM`. 
+* If the engine spins higher than the known maximum, it updates the `learnedRedline`.
+* If the RPM drops below 1500 for more than 3 seconds, the system assumes you swapped cars and resets the learning algorithm.
 
-Data Out IP Port: 5300
-
-Data Out Format: Dash (or standard, depending on the exact byte mapping required)
-
-🧠 How it Works Under the Hood
-Data Parsing
-The ESP32 listens on UDP port 5300. Forza sends a data packet containing various telemetry stats. The code specifically reads:
-
-RPM: Extracted from byte 16 as a float.
-
-Gear: Extracted from byte 319 as an unsigned 8-bit integer.
-
-Dynamic Redline Algorithm
-Because different cars have different redlines (e.g., a diesel truck vs. a high-revving hypercar), the code constantly tracks the maxSeenRPM.
-
-If the engine spins higher than the known maximum, it updates the learnedRedline.
-
-If the RPM drops below 1500 for more than 3 seconds, the system assumes you swapped cars and resets the learning algorithm.
-
-Bitmaps & Drawing
-The matrix uses a custom drawBitmap function to render the gears. Because some FC-16 hardware modules rotate displays differently, the code includes a rendering loop that mirrors the columns horizontally and rotates the output 90° counter-clockwise to ensure the numbers display upright.
+### Bitmaps & Drawing
+The matrix uses a custom `drawBitmap` function to render the gears. Because some FC-16 hardware modules rotate displays differently, the code includes a rendering loop that mirrors the columns horizontally and rotates the output 90° counter-clockwise to ensure the numbers display upright.
